@@ -68,10 +68,14 @@ class ConfigWebpackPlugin implements WebpackPluginInstance {
           )?.userOptions?.injectConfigScript;
 
           if (injectedScript) {
+            // Prefix the public path so config.js also loads from nested routes.
+            const publicPath = compilation.outputOptions.publicPath;
+            const prefix =
+              typeof publicPath === 'string' && publicPath !== 'auto' ? publicPath : '';
             data.headTags.unshift({
               tagName: 'script',
               voidTag: false,
-              attributes: { src: injectedScript },
+              attributes: { src: `${prefix}${injectedScript}` },
               meta: { plugin: 'ConfigWebpackPlugin' }
             });
           }

@@ -1,11 +1,11 @@
 import path from 'path';
-import { Configuration, DefinePlugin } from 'webpack';
+import { Configuration, DefinePlugin, optimize } from 'webpack';
 import TerserPlugin from 'terser-webpack-plugin';
 import MiniCssExtractPlugin from 'mini-css-extract-plugin';
 import CssMinimizerPlugin from 'css-minimizer-webpack-plugin';
 import merge from 'webpack-merge';
 import { RsdoctorWebpackPlugin } from "@rsdoctor/webpack-plugin"
-import commonConfig from './webpack.config.common';
+import commonConfig, { PUBLIC_URL, sharedConfig } from './webpack.config.common';
 import WebpackObfuscator from 'webpack-obfuscator';
 import pkg from './package.json';
 import './scripts/loadEnv';
@@ -14,15 +14,9 @@ process.env.BABEL_ENV = 'production';
 const SEPERATE_FOLDERS = process.env.SEPERATE_FOLDERS === 'true' ? true : false;
 const WEBPACK_OBFUSCATOR = process.env.WEBPACK_OBFUSCATOR === 'true' ? true : false;
 
-const config: Configuration = {
+/** Loaders and globals shared by the browser and prerender builds. */
+const prodShared: Configuration = {
   mode: 'production',
-  output: {
-    path: path.resolve(__dirname, 'dist'),
-    filename: '[name].[chunkhash].js',
-    chunkFilename: `${SEPERATE_FOLDERS ? 'chunk/' : ''}[name].[chunkhash].js`,
-    hashDigestLength: 7,
-    clean: true
-  },
   module: {
     rules: [
       {
@@ -97,7 +91,39 @@ const config: Configuration = {
       }
     ]
   },
+  plugins: [
+    new DefinePlugin({
+      __DEV__: JSON.stringify(false),
+      __PROD__: JSON.stringify(true),
+      __BUILD_DATE__: JSON.stringify(new Date().toISOString()),
+      __VERSION__: JSON.stringify(pkg.version),
+      __REACT_DEVTOOLS_GLOBAL_HOOK__: JSON.stringify(false)
+    })
+  ]
+};
+
+const clientConfig: Configuration = {
+  output: {
+    path: path.resolve(__dirname, 'dist'),
+    filename: '[name].[chunkhash].js',
+    chunkFilename: `${SEPERATE_FOLDERS ? 'chunk/' : ''}[name].[chunkhash].js`,
+    hashDigestLength: 7,
+    clean: true
+  },
   optimization: {
+    splitChunks: {
+      cacheGroups: {
+        // One stylesheet linked from every page, so prerendered HTML of
+        // lazy-loaded routes is styled before their JS chunk loads.
+        styles: {
+          name: 'styles',
+          type: 'css/mini-extract',
+          chunks: 'all',
+          enforce: true,
+          priority: 20
+        }
+      }
+    },
     minimize: true,
     minimizer: [
       new TerserPlugin({
@@ -136,13 +162,6 @@ const config: Configuration = {
       filename: '[name].[chunkhash].css',
       chunkFilename: `${SEPERATE_FOLDERS ? 'css/' : ''}[name].[chunkhash].css`
     }),
-    new DefinePlugin({
-      __DEV__: JSON.stringify(false),
-      __PROD__: JSON.stringify(true),
-      __BUILD_DATE__: JSON.stringify(new Date().toISOString()),
-      __VERSION__: JSON.stringify(pkg.version),
-      __REACT_DEVTOOLS_GLOBAL_HOOK__: JSON.stringify(false)
-    }),
     new RsdoctorWebpackPlugin({
       disableClientServer: true,
       output: { mode: 'brief' },
@@ -164,4 +183,35 @@ const config: Configuration = {
   ]
 };
 
-export default merge<Partial<Configuration>>(commonConfig, config);
+/**
+ * Node build of src/entry-server.tsx, used by scripts/prerender.ts to render
+ * every route to static HTML. Asset and CSS-module names match the client build.
+ */
+const serverConfig: Configuration = {
+  name: 'server',
+  target: 'node',
+  entry: { 'entry-server': './src/entry-server.tsx' },
+  output: {
+    path: path.resolve(__dirname, '.ssr'),
+    filename: '[name].js',
+    publicPath: PUBLIC_URL,
+    hashDigestLength: 7,
+    library: { type: 'commonjs2' },
+    clean: true
+  },
+  externalsType: 'commonjs',
+  externals: [/^react(-dom|-router)?(\/.*)?$/],
+  optimization: {
+    minimize: false,
+    splitChunks: false
+  },
+  plugins: [
+    new MiniCssExtractPlugin(),
+    new optimize.LimitChunkCountPlugin({ maxChunks: 1 })
+  ]
+};
+
+export default [
+  merge<Partial<Configuration>>(commonConfig, prodShared, clientConfig),
+  merge<Partial<Configuration>>(sharedConfig, prodShared, serverConfig)
+];

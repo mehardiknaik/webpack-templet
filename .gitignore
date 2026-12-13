@@ -136,3 +136,6 @@ dist
 .pnp.*
 
 .DS_Store
+
+# Prerender (SSG) server bundle
+.ssr

@@ -1,6 +1,6 @@
 #!/bin/bash
-# clean.sh - Reset project to a clean state with only a minimal App.tsx
-# Removes: src/components/, src/HOC/, src/console.ts
+# clean.sh - Reset project to a clean state with a minimal home page
+# Removes: src/components/, src/HOC/, src/assets/, src/console.ts
 
 set -e
 
@@ -45,7 +45,7 @@ if [ -f "$SRC_DIR/index.html" ]; then
   <meta charset="UTF-8" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" type="image/svg+xml" href="react.svg" />
+  <link rel="icon" type="image/svg+xml" href="<%= publicUrl %>react.svg" />
   <title>Webpack Templet</title>
 </head>
 
@@ -72,24 +72,25 @@ cat > "$SRC_DIR/index.scss" << 'EOF'
 EOF
 echo "  ✅ Reset src/index.css to minimal template"
 
-# --- Reset App.tsx to minimal template ---
-cat > "$SRC_DIR/App.tsx" << 'EOF'
-import style from '@/App.module.scss';
+# --- Reset home page to minimal template ---
+cat > "$SRC_DIR/pages/Home.tsx" << 'EOF'
+import style from '@/pages/Home.module.scss';
+import Seo from '@/seo/Seo';
 
-const App = () => {
+const Home = () => {
   return (
-    <div className={style.container}>
+    <main className={style.container}>
+      <Seo description="Webpack clean template" />
       <h1>Webpack Clean Template</h1>
-    </div>
+    </main>
   );
 };
 
-export default App;
+export default Home;
 EOF
-echo "  ✅ Reset src/App.tsx to minimal template"
+echo "  ✅ Reset src/pages/Home.tsx to minimal template"
 
-# --- Reset App.module.css ---
-cat > "$SRC_DIR/App.module.scss" << 'EOF'
+cat > "$SRC_DIR/pages/Home.module.scss" << 'EOF'
 .container {
   display: flex;
   flex-direction: column;
@@ -101,11 +102,6 @@ cat > "$SRC_DIR/App.module.scss" << 'EOF'
   text-align: center;
 }
 EOF
-echo "  ✅ Reset src/App.module.css to minimal template"
+echo "  ✅ Reset src/pages/Home.module.scss to minimal template"
 
-echo ""
-echo "✨ Project cleaned successfully!"
-echo ""
-echo "You can now run:"
-echo "  npm start    - to start the dev server"
-echo "  npm run build - to create a production build"
+
