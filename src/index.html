@@ -7,24 +7,6 @@
     <%= title %>
   </title>
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  <style>
-    html[data-theme='dark'] {
-      filter: invert(1) hue-rotate(180deg);
-    }
-  </style>
-  <script>
-    const root = document.querySelector(':root')
-    if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      root.setAttribute("data-theme", "dark")
-    }
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
-      if (event.matches) {
-        root.setAttribute("data-theme", "dark")
-      } else {
-        root.setAttribute("data-theme", "light")
-      }
-    });
-  </script>
 </head>
 
 <body>
