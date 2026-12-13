@@ -9,33 +9,29 @@ const Counter = withSuspense(
   <div className={style.loader}>Loading Counter....</div>
 );
 
+const build = [
+  ['App Name', `${window?.__env?.NAME} ${process.env.APP_NAME}`],
+  ['App Version', __VERSION__],
+  ['React Version', version],
+  ['Built At', __BUILD_DATE__],
+  ['Mode', __DEV__ ? 'Development' : 'Production'],
+  ['Node Env', process.env.NODE_ENV ?? '-'],
+  ['Public Path', __webpack_public_path__]
+];
+
 const App = () => {
   return (
     <div className={style.container}>
-      <div>
-        React <u>{process.env.APP_NAME}</u>
-      </div>
-      <div>
-        App Name: <code>{window?.__env?.NAME}</code>
-      </div>
-      <div>
-        Node Env: <code>{process.env.NODE_ENV}</code>
-      </div>
-      <div>
-        App Version: <code>{__VERSION__}</code> | React Version: <code>{version}</code>
-      </div>
-      <div>
-        Build Created At: <code>{__BUILD_DATE__}</code>
-      </div>
-      <div>
-        Is Dev: <code>{__DEV__ ? 'True' : 'False'}</code>
-      </div>
-      <div>
-        Is Prod: <code>{__PROD__ ? 'True' : 'False'}</code>
-      </div>
-      <div>
-        Public Path: <code>{__webpack_public_path__}</code>
-      </div>
+      <dl className={style.info}>
+        {build.map(([label, value]) => (
+          <div key={label} className={style.infoRow}>
+            <dt>{label}</dt>
+            <dd>
+              <code>{value}</code>
+            </dd>
+          </div>
+        ))}
+      </dl>
       <div className={style.logoContainer}>
         <img loading="lazy" src="./react.svg" alt="React Logo" className={style.react} />
         <img loading="lazy" src={webpackLogo} alt="Webpack Logo" className={style.webpack} />
