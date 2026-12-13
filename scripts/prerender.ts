@@ -179,13 +179,10 @@ async function main() {
 
   for (const page of pages) {
     const { html, head, seo } = await server.render(page.path);
-    // 404.html is also the fallback for dynamic URLs that were not prerendered,
-    // so it ships an empty root: the browser renders whichever route matches.
-    const isFallback = page.file === '404.html';
     // Link this page's own CSS chunks, so it is styled before its JS chunk loads.
     // The webpack runtime sees these <link>s and does not load them again.
-    const pageCss = isFallback ? '' : pageStylesheets(html, cssChunks);
-    const pageHtml = injectPage(template, head, isFallback ? '' : html, pageCss);
+    const pageCss = pageStylesheets(html, cssChunks);
+    const pageHtml = injectPage(template, head, html, pageCss);
     writeFile(page.file, pageHtml);
     // /blogs with sub-pages (/blogs/x) also gets blogs/index.html, for hosts that
     // redirect /blogs to /blogs/ when a blogs/ folder exists.

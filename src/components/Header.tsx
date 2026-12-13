@@ -1,12 +1,14 @@
-import { NavLink, Outlet } from 'react-router';
+import { NavLink, Outlet, useLocation } from 'react-router';
 import style from './Header.module.scss';
 import { TopLoader } from './TopLoader';
+import { ErrorBoundary } from './ErrorBoundary';
 
 /** Adds style.active to the link of the current page. */
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   isActive ? `${style.link} ${style.active}` : style.link;
 
 const Header = () => {
+  useLocation();
   return (
     <>
       <TopLoader />
@@ -23,7 +25,9 @@ const Header = () => {
         </NavLink>
       </nav>
       <main>
-        <Outlet />
+        <ErrorBoundary>
+          <Outlet />
+        </ErrorBoundary>
       </main>
     </>
   );
