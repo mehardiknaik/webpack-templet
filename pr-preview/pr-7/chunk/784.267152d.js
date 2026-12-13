@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunkwebpack_templet=self.webpackChunkwebpack_templet||[]).push([[784],{7784:function(e,p){p.A={page:"e7c64"}}}]);
