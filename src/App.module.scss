@@ -29,3 +29,24 @@
   align-items: center;
   justify-content: center;
 }
+
+.info {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 24px;
+  font-size: 16px;
+  padding: 0 20px;
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+    word-break: break-word;
+  }
+}
+
+.info-row {
+  display: contents;
+}
