@@ -1,12 +1,62 @@
+@use '../styles/theme' as *;
+
 .container {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 100vh;
-  font-size: 24px;
+  gap: 16px;
+  min-height: calc(100vh - 51px);
+  padding: 24px;
+  font-size: 20px;
+  text-align: center;
   background-image: url('@/assets/bg.png');
   background-size: cover;
+
+  h1 {
+    font-size: 48px;
+  }
+}
+
+.tagline {
+  max-width: 640px;
+  font-size: 22px;
+  opacity: 0.85;
+}
+
+.actions {
+  display: flex;
+  gap: 16px;
+  margin-top: 8px;
+
+  a {
+    padding: 10px 22px;
+    border-radius: $radius-pill;
+    font-weight: 600;
+    text-decoration: none;
+  }
+}
+
+.primary {
+  background: $primary;
+  color: $on-primary;
+  box-shadow: $shadow-primary;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background: $primary-dark;
+  }
+}
+
+.secondary {
+  border: 2px solid $primary;
+  color: $primary-dark;
+  background: $surface;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background: $primary-tint;
+  }
 }
 
 .logo-container {

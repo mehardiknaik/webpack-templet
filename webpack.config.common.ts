@@ -94,7 +94,7 @@ const clientConfig: Configuration = {
       // Twitter, JSON-LD) come from <Seo /> and are written by scripts/prerender.ts.
       meta: {
         viewport: 'width=device-width, initial-scale=1.0',
-        "theme-color": '#00D09C',
+        "theme-color": '#17B8C4',
         "color-scheme": 'light',
         "application-name": pkg.name,
         "format-detection": 'telephone=no'

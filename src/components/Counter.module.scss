@@ -1,21 +1,27 @@
+@use '../styles/theme' as *;
+
 .container {
   text-align: center;
 }
 
 .note {
-  color: rgb(154, 154, 154);
+  color: $muted;
   font-weight: 500;
 }
 
 .button {
   border-radius: 6px;
-  border: 1px solid #e8e8e8;
+  border: 1px solid $border;
   padding: 0.6em 1.2em;
   font-size: 1em;
   font-weight: 500;
   font-family: inherit;
   cursor: pointer;
-  transition: border-color 0.25s;
-  background-color: #087498;
-  color: white;
+  transition: background-color 0.2s;
+  background-color: $primary;
+  color: $on-primary;
+
+  &:hover {
+    background-color: $primary-dark;
+  }
 }

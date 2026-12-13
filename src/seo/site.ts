@@ -24,7 +24,7 @@ export const site = {
   locale: 'en_US',
   /** Twitter / X handle including @, or '' to omit. */
   twitter: '',
-  themeColor: '#00D09C',
+  themeColor: '#17B8C4',
   /** Default social image, or '' to auto-generate one per page at build time. */
   defaultImage: ''
 };

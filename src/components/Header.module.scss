@@ -1,3 +1,5 @@
+@use '../styles/theme' as *;
+
 .nav {
   position: sticky;
   top: 0;
@@ -5,21 +7,38 @@
   right: 0;
   z-index: 10;
   display: flex;
-  gap: 24px;
+  gap: 8px;
   justify-content: center;
-  padding: 12px;
+  padding: 8px;
   font-size: 18px;
-  background: rgba(255, 255, 255, 0.8);
+  background: $surface;
   backdrop-filter: blur(6px);
+  border-bottom: 1px solid $border;
+  box-shadow: $shadow-header;
+}
 
-  a {
-    color: inherit;
-    text-decoration: none;
+.link {
+  padding: 4px 16px;
+  border-radius: $radius-pill;
+  color: inherit;
+  text-decoration: none;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+
+  &:hover {
+    background: $primary-tint;
   }
+}
 
-  a[aria-current='page'] {
-    font-weight: 700;
-    text-decoration: underline;
+.active {
+  background: $primary;
+  color: $on-primary;
+  box-shadow: $shadow-primary-sm;
+  font-weight: 600;
+
+  &:hover {
+    background: $primary-dark;
   }
 }
 

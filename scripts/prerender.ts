@@ -47,6 +47,7 @@ function injectPage(template: string, head: string, html: string): string {
   if (!withHead.includes(EMPTY_ROOT)) {
     throw new Error(`Page template has no empty ${EMPTY_ROOT}`);
   }
+  if (!html) return withHead;
   return withHead.replace(EMPTY_ROOT, () => `<div id="root">${html}</div>`);
 }
 
@@ -66,12 +67,27 @@ async function main() {
   const sitemap: string[] = [];
   const images = new Set<string>();
 
-  const pages = server.getPrerenderPaths().map((p) => ({ path: p, file: outputFile(p) }));
+  const { paths, skipped } = await server.getPrerenderPaths();
+  for (const pattern of skipped) {
+    console.warn(
+      `  skipped ${pattern}: dynamic route without handle.prerender (served by 404.html, rendered in the browser)`
+    );
+  }
+  const pages = paths.map((p) => ({ path: p, file: outputFile(p) }));
   pages.push({ path: server.NOT_FOUND_PATH, file: '404.html' });
 
   for (const page of pages) {
     const { html, head, seo } = await server.render(page.path);
-    writeFile(page.file, injectPage(template, head, html));
+    // 404.html is also the fallback for dynamic URLs that were not prerendered,
+    // so it ships an empty root: the browser renders whichever route matches.
+    const isFallback = page.file === '404.html';
+    const pageHtml = injectPage(template, head, isFallback ? '' : html);
+    writeFile(page.file, pageHtml);
+    // /blogs with sub-pages (/blogs/x) also gets blogs/index.html, for hosts that
+    // redirect /blogs to /blogs/ when a blogs/ folder exists.
+    if (page.path !== '/' && paths.some((p) => p.startsWith(`${page.path}/`))) {
+      writeFile(`${page.path.replace(/^\/+/, '')}/index.html`, pageHtml);
+    }
 
     if (seo.ogImageFile && !images.has(seo.ogImageFile)) {
       images.add(seo.ogImageFile);
