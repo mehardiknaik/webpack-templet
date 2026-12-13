@@ -2,12 +2,19 @@ import { lazy } from 'react';
 import { generatePath, type RouteObject } from 'react-router';
 import Header from './components/Header';
 import { posts } from '@/data/blogs';
+import withSuspense from './HOC/withSuspense';
 
-const Home = lazy(() => import(/* webpackChunkName: "page-home" */ '@/pages/Home'));
-const About = lazy(() => import(/* webpackChunkName: "page-about" */ '@/pages/About'));
-const Blogs = lazy(() => import(/* webpackChunkName: "page-Blogs" */ '@/pages/Blogs'));
-const Blog = lazy(() => import(/* webpackChunkName: "page-blog" */ '@/pages/Blog'));
-const NotFound = lazy(() => import(/* webpackChunkName: "page-404" */ '@/pages/NotFound'));
+const Home = withSuspense(lazy(() => import(/* webpackChunkName: "page-home" */ '@/pages/Home')));
+const About = withSuspense(
+  lazy(() => import(/* webpackChunkName: "page-about" */ '@/pages/About'))
+);
+const Blogs = withSuspense(
+  lazy(() => import(/* webpackChunkName: "page-Blogs" */ '@/pages/Blogs'))
+);
+const Blog = withSuspense(lazy(() => import(/* webpackChunkName: "page-blog" */ '@/pages/Blog')));
+const NotFound = withSuspense(
+  lazy(() => import(/* webpackChunkName: "page-404" */ '@/pages/NotFound'))
+);
 
 type Params = Record<string, string>;
 
