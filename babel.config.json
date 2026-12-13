@@ -39,7 +39,12 @@
             "useESModules": true
           }
         ]
-      ]
+      ],
+      "env": {
+        "development": {
+          "plugins": ["react-refresh/babel"]
+        }
+      }
     },
     {
       "test": "./node_modules",
@@ -58,10 +63,5 @@
         ]
       ]
     }
-  ],
-  "env": {
-    "development": {
-      "plugins": []
-    }
-  }
+  ]
 }
