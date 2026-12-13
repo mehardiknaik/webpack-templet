@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunkwebpack_templet=self.webpackChunkwebpack_templet||[]).push([[784],{7784:function(e,c){c.A={page:"e7c64",section:"e2924",grid:"d2e29",card:"f3e6c",code:"d681b",list:"c9934",info:"b7b7f","info-row":"d053c",infoRow:"d053c",steps:"ce347",bullets:"c638e",tags:"af6ec",actions:"ce1a2"}}}]);
