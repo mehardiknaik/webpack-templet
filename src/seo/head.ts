@@ -194,33 +194,3 @@ export function buildHeadTags(seo: ResolvedSeo): HeadTag[] {
 
   return tags;
 }
-
-const escapeHtml = (s: string) =>
-  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
-/** Serialize head tags for prerendered HTML. */
-export function headTagsToHtml(tags: HeadTag[]): string {
-  return tags
-    .map(({ tag, attrs, content }) => {
-      const a = Object.entries({ ...attrs, 'data-seo': '' })
-        .map(([k, v]) => (v === '' ? ` ${k}` : ` ${k}="${escapeHtml(v)}"`))
-        .join('');
-      if (tag === 'meta' || tag === 'link') return `<${tag}${a}>`;
-      const body = tag === 'script' ? (content ?? '') : escapeHtml(content ?? '');
-      return `<${tag}${a}>${body}</${tag}>`;
-    })
-    .join('');
-}
-
-/** Replace the SEO tags in document.head (client-side navigation). */
-export function applyHeadTags(tags: HeadTag[]): void {
-  const head = document.head;
-  head.querySelectorAll('[data-seo], title').forEach((el) => el.parentNode?.removeChild(el));
-  for (const { tag, attrs, content } of tags) {
-    const el = document.createElement(tag);
-    for (const k in attrs) el.setAttribute(k, attrs[k]);
-    el.setAttribute('data-seo', '');
-    if (content !== undefined) el.textContent = content;
-    head.appendChild(el);
-  }
-}

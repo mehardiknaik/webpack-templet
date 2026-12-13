@@ -1,39 +1,21 @@
-import { createContext, useContext, useEffect } from 'react';
+import { createElement } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { useLocation } from 'react-router';
-import { applyHeadTags, buildHeadTags, resolveSeo, SeoProps } from '@/seo/head';
-
-/** Server-side collector: the prerenderer reads the last <Seo> rendered. */
-export interface SeoCollector {
-  collect: (props: SeoProps) => void;
-}
-
-export function createSeoCollector() {
-  let current: SeoProps | null = null;
-  const collector: SeoCollector = { collect: (props) => (current = props) };
-  return { collector, get: () => current };
-}
-
-const SeoContext = createContext<SeoCollector | null>(null);
-
-export const SeoProvider = SeoContext.Provider;
+import { buildHeadTags, resolveSeo, SeoProps } from '@/seo/head';
 
 /**
- * Declare a page's SEO data. Prerendering writes it into the static HTML;
- * in the browser it updates <head> on every navigation.
+ * Declare a page's SEO data. Rendered with react-helmet-async: on React 19 the
+ * <title>, <meta> and <link> tags are hoisted into <head> by React itself, both
+ * in the prerendered HTML and on client navigation.
  */
 const Seo = (props: SeoProps) => {
-  const collector = useContext(SeoContext);
   const { pathname } = useLocation();
-
-  collector?.collect(props);
-
-  const key = JSON.stringify(props);
-  useEffect(() => {
-    applyHeadTags(buildHeadTags(resolveSeo(props, pathname)));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, pathname]);
-
-  return null;
+  const tags = buildHeadTags(resolveSeo(props, pathname));
+  return (
+    <Helmet>
+      {tags.map(({ tag, attrs, content }, i) => createElement(tag, { key: i, ...attrs }, content))}
+    </Helmet>
+  );
 };
 
 export default Seo;

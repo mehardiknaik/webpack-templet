@@ -3,6 +3,7 @@ import { Configuration as WebpackDevServerConfiguration } from 'webpack-dev-serv
 import commonConfig from './webpack.config.common';
 import { merge } from 'webpack-merge';
 import { codeInspectorPlugin } from 'code-inspector-plugin';
+import ReactRefreshWebpackPlugin from '@pmmmwh/react-refresh-webpack-plugin';
 import pkg from './package.json';
 
 
@@ -117,6 +118,8 @@ const config: Configuration = {
     codeInspectorPlugin({
       bundler: 'webpack',
     }),
+    // Hot-swaps edited components and keeps their state (needs react-refresh/babel, see babel.config.json).
+    new ReactRefreshWebpackPlugin(),
   ],
   devtool: 'eval-source-map',
   devServer: {

@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router';
 import style from './Header.module.scss';
+import { TopLoader } from './TopLoader';
 
 /** Adds style.active to the link of the current page. */
 const linkClass = ({ isActive }: { isActive: boolean }) =>
@@ -8,6 +9,7 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
 const Header = () => {
   return (
     <>
+      <TopLoader />
       <nav className={style.nav}>
         <NavLink to="/" end className={linkClass}>
           Home

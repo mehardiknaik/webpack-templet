@@ -110,20 +110,10 @@ const clientConfig: Configuration = {
     hashDigestLength: 7,
     clean: true
   },
+  // CSS is split per chunk: each lazy page ships its own CSS file, loaded with it.
+  // Prerendered pages inline the rules they use (scripts/prerender.ts), so they are
+  // styled before their page chunk loads.
   optimization: {
-    splitChunks: {
-      cacheGroups: {
-        // One stylesheet linked from every page, so prerendered HTML of
-        // lazy-loaded routes is styled before their JS chunk loads.
-        styles: {
-          name: 'styles',
-          type: 'css/mini-extract',
-          chunks: 'all',
-          enforce: true,
-          priority: 20
-        }
-      }
-    },
     minimize: true,
     minimizer: [
       new TerserPlugin({

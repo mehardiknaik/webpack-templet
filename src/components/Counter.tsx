@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { use, useState } from 'react';
 import style from '@/components/Counter.module.scss';
+import { browser } from 'react-dom';
 
 const Counter = () => {
+  use(browser());
   const [count, setCount] = useState(0);
   const increment = () =>
     setCount((count) => {

@@ -4,7 +4,7 @@
   "description": "webpack-templet is a modern web application template built with React, TypeScript, and Webpack. It provides a solid foundation for building fast, scalable, and maintainable web applications.",
   "main": "index.js",
   "scripts": {
-    "start": "webpack serve --config webpack.config.dev.ts",
+    "start": "NODE_OPTIONS='--import=tsx' webpack serve --config webpack.config.dev.ts",
     "build": "NODE_OPTIONS='--import=tsx' webpack --config webpack.config.prod.ts && npm run prerender",
     "prerender": "tsx scripts/prerender.ts",
     "preview": "serve dist",
@@ -19,6 +19,7 @@
     "core-js": "^3.49.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-helmet-async": "^3.2.0",
     "react-router": "^8.5.3",
     "regenerator-runtime": "^0.14.1"
   },
@@ -31,6 +32,7 @@
     "@babel/preset-react": "^7.28.5",
     "@babel/preset-typescript": "^7.28.5",
     "@babel/runtime": "^7.29.2",
+    "@pmmmwh/react-refresh-webpack-plugin": "^0.6.3",
     "@resvg/resvg-js": "^2.6.2",
     "@rsdoctor/webpack-plugin": "^1.6.5",
     "@svgr/webpack": "^8.1.0",
@@ -62,6 +64,7 @@
     "mini-css-extract-plugin": "^2.10.2",
     "prettier": "^3.8.3",
     "progress-bar-webpack-plugin": "^2.1.0",
+    "react-refresh": "^0.19.0",
     "sass": "^1.108.1",
     "sass-loader": "^16.0.8",
     "serve": "^14.2.6",
