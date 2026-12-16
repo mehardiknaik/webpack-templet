@@ -1,4 +1,5 @@
 import { Configuration, ProvidePlugin, WebpackPluginInstance } from 'webpack';
+import { merge } from 'webpack-merge';
 import HtmlWebpackPlugin from 'html-webpack-plugin';
 import CopyWebpackPlugin from 'copy-webpack-plugin';
 import DotenvWebpackPlugin from 'dotenv-webpack';
@@ -8,9 +9,11 @@ import path from 'path';
 import pkg from './package.json';
 import './scripts/loadEnv';
 
-const config: Configuration = {
-  entry: { app: './src/index.tsx' },
-  target: ['web', 'es5'],
+/** Path the site is served from. Always ends with '/'. */
+export const PUBLIC_URL = (process.env.PUBLIC_URL || '/').replace(/\/?$/, '/');
+
+/** Settings shared by the browser build and the Node prerender build. */
+export const sharedConfig: Configuration = {
   module: {
     rules: [
       {
@@ -25,6 +28,27 @@ const config: Configuration = {
       '@': path.resolve(__dirname, './src'),
 
     }
+  },
+  plugins: [
+    new ProvidePlugin({
+      React: 'react'
+    }),
+    new DotenvWebpackPlugin({
+      defaults: true,
+      allowEmptyValues: true,
+      safe: true,
+      systemvars: true
+    })
+  ]
+};
+
+const clientConfig: Configuration = {
+  name: 'client',
+  entry: { app: './src/index.tsx' },
+  target: ['web', 'es5'],
+  output: {
+    // Absolute public path so assets resolve from nested routes.
+    publicPath: PUBLIC_URL
   },
   optimization: {
     splitChunks: {
@@ -64,25 +88,16 @@ const config: Configuration = {
       templateParameters: {
         __BUILD_DATE__: new Date().toISOString(),
         title: pkg.name,
+        publicUrl: PUBLIC_URL
       },
+      // Page-specific SEO tags (title, description, canonical, Open Graph,
+      // Twitter, JSON-LD) come from <Seo /> and are written by scripts/prerender.ts.
       meta: {
-        // Basic SEO
-        siteName: pkg.name,
-        title: pkg.name,
-        description: pkg.description,
-
-        // Mobile and browser
         viewport: 'width=device-width, initial-scale=1.0',
-        "theme-color": '#00D09C',
+        "theme-color": '#17B8C4',
         "color-scheme": 'light',
         "application-name": pkg.name,
-
-        // Icons
-        favicon: 'react.svg',
-
-        // Additional metadata
-        language: 'en',
-        charset: 'UTF-8',
+        "format-detection": 'telephone=no'
       },
       minify: {
         collapseWhitespace: true,
@@ -93,17 +108,8 @@ const config: Configuration = {
         minifyJS: true
       },
     }),
-    new ProvidePlugin({
-      React: 'react'
-    }),
     new CopyWebpackPlugin({
       patterns: [{ from: 'public' }]
-    }),
-    new DotenvWebpackPlugin({
-      defaults: true,
-      allowEmptyValues: true,
-      safe: true,
-      systemvars: true
     }),
     new ProgressBarPlugin() as WebpackPluginInstance,
     new ConfigWebpackPlugin({
@@ -113,4 +119,4 @@ const config: Configuration = {
   ]
 };
 
-export default config;
+export default merge(sharedConfig, clientConfig);

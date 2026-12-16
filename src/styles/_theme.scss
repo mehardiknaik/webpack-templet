@@ -1,0 +1,28 @@
+// Theme constants. Colours are taken from the cyan of assets/bg.png (#b4eff0).
+// Use in any .scss file:  @use '../styles/theme' as *;
+
+// Brand
+$primary: #17b8c4;
+$primary-dark: #0e97a3;
+$primary-light: #b4eff0;
+$primary-tint: rgba($primary, 0.12);
+
+// Text
+$text: #0f172a;
+$on-primary: $text; // text on $primary backgrounds (#fff would be too low contrast)
+$muted: rgb(154, 154, 154);
+
+// Surfaces
+$surface: rgba(255, 255, 255, 0.85);
+$code-bg: #0f172a;
+$code-text: #e2e8f0;
+$border: rgba($text, 0.12);
+
+// Effects
+$shadow-header: 0 2px 12px rgba($text, 0.14);
+$shadow-primary: 0 4px 14px rgba($primary, 0.35);
+$shadow-primary-sm: 0 2px 8px rgba($primary, 0.35);
+
+// Shape
+$radius: 12px;
+$radius-pill: 999px;
