@@ -2,6 +2,7 @@ import { NavLink, Outlet, useLocation } from 'react-router';
 import style from './Header.module.scss';
 import { TopLoader } from './TopLoader';
 import { ErrorBoundary } from './ErrorBoundary';
+import { Suspense } from 'react';
 
 /** Adds style.active to the link of the current page. */
 const linkClass = ({ isActive }: { isActive: boolean }) =>
@@ -26,7 +27,9 @@ const Header = () => {
       </nav>
       <main>
         <ErrorBoundary>
-          <Outlet />
+          <Suspense>
+            <Outlet />
+          </Suspense>
         </ErrorBoundary>
       </main>
     </>

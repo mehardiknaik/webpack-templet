@@ -14,13 +14,13 @@ function setStatus(next: Status) {
   listeners.forEach((listener) => listener());
 }
 
-function start() {
+export function start() {
   active += 1;
   clearTimeout(resetTimer);
   if (active === 1) setStatus('loading');
 }
 
-function done() {
+export function done() {
   active = Math.max(0, active - 1);
   if (active > 0) return;
   setStatus('done');

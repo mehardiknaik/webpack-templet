@@ -109,10 +109,17 @@ function pageStylesheets(html: string, chunks: CssChunk[]): string {
     .join('');
 }
 
-/** '/' -> index.html, '/about' -> about.html, '/blog/post' -> blog/post.html */
-function outputFile(routePath: string): string {
+/**
+ * '/' -> index.html, '/about' -> about.html, '/blog/post' -> blog/post.html.
+ * A route with sub-pages ('/blog' when '/blog/post' exists) -> blog/index.html only:
+ * the blog/ folder exists anyway, and hosts such as GitHub Pages redirect /blog to
+ * /blog/ and serve its index.html, so a blog.html beside it would never be served.
+ */
+function outputFile(routePath: string, allPaths: string[]): string {
   if (routePath === '/') return 'index.html';
-  return `${routePath.replace(/^\/+|\/+$/g, '')}.html`;
+  const clean = routePath.replace(/^\/+|\/+$/g, '');
+  if (allPaths.some((p) => p.startsWith(`/${clean}/`))) return `${clean}/index.html`;
+  return `${clean}.html`;
 }
 
 /**
@@ -174,21 +181,18 @@ async function main() {
       `  skipped ${pattern}: dynamic route without handle.prerender (served by 404.html, rendered in the browser)`
     );
   }
-  const pages = paths.map((p) => ({ path: p, file: outputFile(p) }));
+  const pages = paths.map((p) => ({ path: p, file: outputFile(p, paths) }));
   pages.push({ path: server.NOT_FOUND_PATH, file: '404.html' });
 
   for (const page of pages) {
     const { html, head, seo } = await server.render(page.path);
+    // 404.html is also the fallback for dynamic URLs that were not prerendered,
+    // so it ships an empty root: the browser renders whichever route matches.
     // Link this page's own CSS chunks, so it is styled before its JS chunk loads.
     // The webpack runtime sees these <link>s and does not load them again.
     const pageCss = pageStylesheets(html, cssChunks);
     const pageHtml = injectPage(template, head, html, pageCss);
     writeFile(page.file, pageHtml);
-    // /blogs with sub-pages (/blogs/x) also gets blogs/index.html, for hosts that
-    // redirect /blogs to /blogs/ when a blogs/ folder exists.
-    if (page.path !== '/' && paths.some((p) => p.startsWith(`${page.path}/`))) {
-      writeFile(`${page.path.replace(/^\/+/, '')}/index.html`, pageHtml);
-    }
 
     if (seo.ogImageFile && !images.has(seo.ogImageFile)) {
       images.add(seo.ogImageFile);
